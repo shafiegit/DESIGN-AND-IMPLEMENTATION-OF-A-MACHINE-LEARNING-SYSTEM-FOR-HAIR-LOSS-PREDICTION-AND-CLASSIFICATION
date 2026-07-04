@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-row">
+        <div>
+            <h1>Dashboard</h1>
+            <p>System performance metrics and diagnostic clinical overview.</p>
+        </div>
+        <div class="page-header-actions">
+            <a href="{{ url_for('hair_analysis') }}" class="btn btn-primary">
+                <i data-lucide="plus" style="width: 16px; height: 16px;"></i> New Analysis
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Welcome Card -->
+<div class="card welcome-card">
+    <div class="welcome-card-content">
+        <h2>Welcome back, Dr. Assistant</h2>
+        <p>The clinical diagnostic pipeline is fully operational. Independent image classification and risk prediction pipelines are loaded and verified. Ready to process macroscopic scans and clinical metadata.</p>
+        <a href="{{ url_for('hair_analysis') }}" class="btn btn-outline" style="background:rgba(255,255,255,0.2); color:white; border-color:rgba(255,255,255,0.4);">
+            <i data-lucide="scan" style="width: 16px; height: 16px;"></i> Run New Diagnostic Scan
+        </a>
+    </div>
+</div>
+
+<!-- Stats Row -->
+<div class="stats-grid" id="statsGrid">
+    <div class="stat-card">
+        <div class="stat-label">
+            Total Analyses
+            <span class="stat-icon"><i data-lucide="bar-chart-2"></i></span>
+        </div>
+        <div class="stat-value" id="totalAnalyses">
+            <span class="skeleton" style="display:inline-block; width:100px; height:32px;"></span>
+        </div>
+        <div class="stat-detail">Processed globally this month</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">
+            Most Common Condition
+            <span class="stat-icon"><i data-lucide="activity"></i></span>
+        </div>
+        <div class="stat-detail" id="mostCommon" style="font-size:1.15rem; font-weight:700; color:var(--text-primary); margin-top:8px;">
+            <span class="skeleton" style="display:inline-block; width:180px; height:24px;"></span>
+        </div>
+        <div class="stat-detail">Requires clinical follow-up</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">
+            Avg Confidence Score
+            <span class="stat-icon"><i data-lucide="target"></i></span>
+        </div>
+        <div class="stat-value" id="avgConfidence">
+            <span class="skeleton" style="display:inline-block; width:80px; height:32px;"></span>
+        </div>
+        <div class="stat-detail">Diagnostic threshold target >90%</div>
+    </div>
+</div>
+
+<!-- AI Model Accuracies -->
+<div class="model-accuracy-section">
+    <div class="model-accuracy-header">
+        <div class="model-accuracy-title">Machine Learning Model Accuracies</div>
+        <button class="btn btn-outline btn-sm" onclick="location.href='{{ url_for('model_insights') }}'">
+            <i data-lucide="brain" style="width:14px; height:14px;"></i> View Architecture Insights
+        </button>
+    </div>
+    <div class="model-accuracy-grid">
+        <div class="model-accuracy-card">
+            <div class="model-accuracy-name">CNN Model (MobileNetV2)</div>
+            <div class="model-accuracy-value">88.89%</div>
+            <div class="model-accuracy-bar">
+                <div class="model-accuracy-bar-fill" style="width: 0%" data-target="88.89"></div>
+            </div>
+        </div>
+        <div class="model-accuracy-card">
+            <div class="model-accuracy-name">Random Forest Classifier</div>
+            <div class="model-accuracy-value">99.30%</div>
+            <div class="model-accuracy-bar">
+                <div class="model-accuracy-bar-fill rf" style="width: 0%" data-target="99.30"></div>
+            </div>
+        </div>
+        <div class="model-accuracy-card">
+            <div class="model-accuracy-name">SVM (RBF Kernel)</div>
+            <div class="model-accuracy-value">96.10%</div>
+            <div class="model-accuracy-bar">
+                <div class="model-accuracy-bar-fill svm" style="width: 0%" data-target="96.10"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Analyses -->
+<div class="card">
+    <div class="card-header">
+        <div class="card-title">
+            <span class="card-icon"><i data-lucide="history"></i></span>
+            Recent Patient Analyses
+        </div>
+        <a href="{{ url_for('patient_records') }}" class="btn btn-outline btn-sm">
+            View All Records <i data-lucide="arrow-right" style="width: 14px; height: 14px;"></i>
+        </a>
+    </div>
+    <div class="data-table-wrapper">
+        <table class="data-table" id="recentAnalysesTable">
+            <thead>
+                <tr>
+                    <th>Diagnostic ID</th>
+                    <th>Patient Name</th>
+                    <th>Scan Date</th>
+                    <th>Predicted Condition</th>
+                    <th>Classification Confidence</th>
+                    <th>Progression Risk</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="recentAnalysesBody">
+                <tr>
+                    <td colspan="7" class="text-center" style="padding:40px; color:var(--text-tertiary);">
+                        <div style="font-size:2rem; margin-bottom:8px; opacity:0.3;"><i data-lucide="folder-open"></i></div>
+                        No analyses completed yet. <a href="{{ url_for('hair_analysis') }}" style="font-weight:600;">Run your first diagnostic scan &rarr;</a>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+<script>
+    // re-trigger icons for dynamically rendered template sections
+    lucide.createIcons();
+</script>
+{% endblock %}

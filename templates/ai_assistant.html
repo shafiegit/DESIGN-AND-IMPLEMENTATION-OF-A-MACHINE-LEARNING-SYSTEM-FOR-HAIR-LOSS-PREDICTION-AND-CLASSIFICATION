@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}AI Assistant{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-row">
+        <div>
+            <h1>AI Diagnostic Assistant</h1>
+            <p>Conversational clinical reasoning system powered by multi-modal pipeline checkpoints.</p>
+        </div>
+    </div>
+</div>
+
+<div class="chat-layout">
+    <!-- Chat Main Panel -->
+    <div class="chat-main">
+        <div class="chat-header" style="display:flex; justify-content:space-between; align-items:center; width:100%;">
+            <div style="display:flex; align-items:center; gap:12px;">
+                <span class="chat-header-dot"></span>
+                <div>
+                    <h3>Hair Loss Assistant</h3>
+                    <div class="chat-header-sub">Specialized AI Expert &middot; Ready</div>
+                </div>
+            </div>
+            <button class="btn btn-sm btn-outline" id="clearChatBtn" title="Clear Conversation" style="display:flex; align-items:center; gap:6px;">
+                <i data-lucide="trash-2" style="width:14px; height:14px;"></i> Clear Chat
+            </button>
+        </div>
+
+        <div class="chat-messages" id="chatMessages">
+            <!-- Initial AI message -->
+            <div class="chat-message ai">
+                <div class="chat-avatar">AI</div>
+                <div class="chat-bubble">
+                    Hello! I'm your friendly Hair Loss AI Assistant. I am specialized in answering questions about hair loss conditions, causes, scalp care, treatments, and prevention.<br><br>
+                    <strong>Please complete a Hair Analysis first</strong>, and I will automatically use your results (like diagnosis, confidence, and risk level) to explain your case in simple terms. Otherwise, feel free to ask me general hair health questions!
+                </div>
+            </div>
+        </div>
+
+        <div class="chat-suggestions" id="chatSuggestions" style="padding: 12px 24px; display: flex; gap: 8px; overflow-x: auto; white-space: nowrap; background: var(--bg-card); border-top: 1px solid var(--border-color); -webkit-overflow-scrolling: touch;">
+            <button class="chat-suggestion-chip" onclick="sendSuggestion(this)">What causes hair loss?</button>
+            <button class="chat-suggestion-chip" onclick="sendSuggestion(this)">Does stress cause hair loss?</button>
+            <button class="chat-suggestion-chip" onclick="sendSuggestion(this)">What is Alopecia Areata?</button>
+            <button class="chat-suggestion-chip" onclick="sendSuggestion(this)">What is Androgenetic Alopecia?</button>
+            <button class="chat-suggestion-chip" onclick="sendSuggestion(this)">How can I improve my hair health?</button>
+            <button class="chat-suggestion-chip" onclick="sendSuggestion(this)">What foods help hair growth?</button>
+            <button class="chat-suggestion-chip" onclick="sendSuggestion(this)">What treatments are available?</button>
+            <button class="chat-suggestion-chip" onclick="sendSuggestion(this)">Why was I classified this way?</button>
+            <button class="chat-suggestion-chip" onclick="sendSuggestion(this)">What does High Risk mean?</button>
+            <button class="chat-suggestion-chip" onclick="sendSuggestion(this)">Can hair loss be prevented?</button>
+        </div>
+
+        <div class="chat-input-area">
+            <input type="text" class="chat-input" id="chatInput" placeholder="Ask about causes, treatments, prevention or your results..." autocomplete="off">
+            <button class="chat-send-btn" id="chatSendBtn" title="Send message">
+                <i data-lucide="send" style="width: 16px; height: 16px;"></i>
+            </button>
+        </div>
+
+        <div class="chat-disclaimer" style="padding: 10px 24px; background: var(--bg-card); border-top: 1px solid var(--border-color); font-size: 0.75rem; color: var(--text-tertiary); text-align: center; line-height: 1.4; display: flex; align-items: center; justify-content: center; gap: 6px;">
+            <i data-lucide="alert-triangle" style="width: 14px; height: 14px; color: var(--color-warning); flex-shrink: 0;"></i>
+            <span>This AI assistant provides educational information only and does not replace professional medical advice. Please consult a qualified dermatologist for diagnosis and treatment.</span>
+        </div>
+    </div>
+
+    <!-- Active Diagnostic Context Sidebar -->
+    <div class="chat-context">
+        <!-- Active Context Header -->
+        <div class="context-card">
+            <div class="context-card-header">
+                <span class="context-label">Active Context</span>
+                <span class="badge badge-info" id="contextSessionBadge">No Session</span>
+            </div>
+            <div id="contextPatientInfo" style="color:var(--text-tertiary); font-size:0.85rem; text-align:center; padding:16px 0; display:flex; flex-direction:column; align-items:center; gap:8px;">
+                <i data-lucide="user-x" style="width: 28px; height: 28px; opacity:0.4;"></i>
+                <span>No active patient session.<br>Execute a Hair Analysis scan to map context.</span>
+            </div>
+        </div>
+
+        <!-- Classification Pipeline Prediction -->
+        <div class="context-card">
+            <div class="context-card-header">
+                <span class="context-label">Main Prediction</span>
+            </div>
+            <div class="context-prediction" id="contextPrediction" style="text-align:center;">
+                <div style="color:var(--text-tertiary); font-size:0.85rem; padding:16px 0; display:flex; flex-direction:column; align-items:center; gap:8px;">
+                    <i data-lucide="scan-line" style="width: 28px; height: 28px; opacity:0.4;"></i>
+                    <span>Awaiting scan outputs...</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Confidence Level Progress -->
+        <div class="context-card" id="contextConfidenceCard" style="display:none;">
+            <div class="context-label mb-1" style="font-size:0.75rem;">Confidence Score</div>
+            <div class="prediction-confidence-bar" style="margin-bottom:8px;">
+                <div class="prediction-confidence-bar-fill" id="contextConfBar" style="width:0%"></div>
+            </div>
+            <div style="text-align:right; font-size:0.95rem; font-weight:800; color:var(--color-primary-light);" id="contextConfValue">0%</div>
+        </div>
+
+        <!-- Clinical Variables Overview -->
+        <div class="context-card" id="contextMetricsCard" style="display:none;">
+            <div class="context-metrics" style="margin-bottom:12px;">
+                <div class="context-metric">
+                    <div class="metric-label">Progression Risk</div>
+                    <div class="metric-value" id="contextRisk">—</div>
+                </div>
+                <div class="context-metric">
+                    <div class="metric-label">Classifier Locked</div>
+                    <div class="metric-value" id="contextModel">—</div>
+                </div>
+            </div>
+            <a href="{{ url_for('model_insights') }}" class="btn btn-outline btn-sm w-full" style="justify-content:center;">
+                <i data-lucide="line-chart" style="width:14px; height:14px;"></i> View Precision Details
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/ai_assistant.js') }}"></script>
+<script>
+    // re-trigger icons for dynamically rendered template sections
+    lucide.createIcons();
+
+    function showAccuracyToast(btn) {
+        Toast.show(
+            'Pipeline Calibration', 
+            'The classification pipeline validation accuracy target stands at 94.76% (average validation cross-entropy).', 
+            'info', 
+            4000
+        );
+    }
+</script>
+{% endblock %}

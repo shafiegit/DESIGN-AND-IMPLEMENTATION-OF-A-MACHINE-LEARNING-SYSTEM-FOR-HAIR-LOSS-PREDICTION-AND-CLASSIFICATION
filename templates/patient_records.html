@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Patient Records{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-row">
+        <div>
+            <h1>Patient Records</h1>
+            <p>Access complete patient diagnostic history, metadata profiles, and clinical records.</p>
+        </div>
+        <div class="page-header-actions">
+            <button class="btn btn-outline" id="exportRecordsBtn">
+                <i data-lucide="download" style="width: 16px; height: 16px;"></i> Export to CSV
+            </button>
+            <a href="{{ url_for('hair_analysis') }}" class="btn btn-primary">
+                <i data-lucide="plus" style="width: 16px; height: 16px;"></i> Run New Scan
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Records Toolbar Filters -->
+<div class="records-toolbar">
+    <div class="records-search">
+        <span><i data-lucide="search" style="width: 18px; height: 18px; color: var(--text-tertiary);"></i></span>
+        <input type="text" placeholder="Search patient ID, name, or condition..." id="recordsSearch">
+    </div>
+    <div class="records-filters">
+        <select class="form-control" id="filterCondition" style="width:180px;">
+            <option value="">All Diagnoses</option>
+            <option value="Androgenetic Alopecia">AGA (Androgenetic)</option>
+            <option value="Alopecia Areata">AA (Areata)</option>
+            <option value="Normal/Healthy Hair">NORM (Normal)</option>
+        </select>
+        <select class="form-control" id="filterRisk" style="width:180px;">
+            <option value="">All Risk Levels</option>
+            <option value="Low">Low Risk</option>
+            <option value="Medium">Medium Risk</option>
+            <option value="High">High Risk</option>
+        </select>
+    </div>
+</div>
+
+<!-- Records Data Table -->
+<div class="card">
+    <div class="card-header" style="margin-bottom: 12px; padding-bottom: 8px;">
+        <div class="card-title">
+            <span class="card-icon"><i data-lucide="database"></i></span>
+            Patient Diagnostic Database
+        </div>
+    </div>
+    
+    <div class="data-table-wrapper">
+        <table class="data-table" id="recordsTable">
+            <thead>
+                <tr>
+                    <th>Diagnostic ID</th>
+                    <th>Patient Identifier</th>
+                    <th>Evaluation Date</th>
+                    <th>Primary Diagnosis</th>
+                    <th>Classification Confidence</th>
+                    <th>Primary Classifier</th>
+                    <th>Progression Risk</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="recordsBody">
+                <tr id="recordsEmptyRow">
+                    <td colspan="9" class="text-center" style="padding:60px; color:var(--text-tertiary);">
+                        <div style="font-size:2.5rem; margin-bottom:12px; opacity:0.3;"><i data-lucide="clipboard-list"></i></div>
+                        <div style="font-weight:700; color:var(--text-secondary); margin-bottom:4px; font-size:1.05rem;">No Diagnostic Records Found</div>
+                        <div style="font-size:0.85rem; max-width:280px; margin:0 auto;">Records will automatically populate here once a hair analysis scan is completed.</div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/patient_records.js') }}"></script>
+<script>
+    // re-trigger icons for dynamically rendered template sections
+    lucide.createIcons();
+</script>
+{% endblock %}

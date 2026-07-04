@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Visual Analytics{% endblock %}
+
+{% block head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-row">
+        <div>
+            <h1>Visual Analytics</h1>
+            <p>Comprehensive cohort statistics and machine learning prediction metrics.</p>
+        </div>
+        <div class="page-header-actions">
+            <button class="btn btn-outline" id="exportDataBtn">
+                <i data-lucide="download" style="width: 16px; height: 16px;"></i> Export Cohort Data
+            </button>
+            <button class="btn btn-primary" id="refreshModelsBtn">
+                <i data-lucide="refresh-cw" style="width: 16px; height: 16px;"></i> Re-calibrate Analytics
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Row 1: Donut, Risk Stratification, Confidence Scores -->
+<div class="charts-grid-3">
+    <div class="chart-card">
+        <div class="chart-title">Condition Distribution</div>
+        <div class="chart-subtitle">CNN classification spread (AGA vs AA vs NORM)</div>
+        <div class="chart-container">
+            <canvas id="conditionDistChart"></canvas>
+        </div>
+    </div>
+    <div class="chart-card">
+        <div class="chart-title">Risk Level Stratification</div>
+        <div class="chart-subtitle">Progression risk levels categorized across patient cohort</div>
+        <div class="chart-container">
+            <canvas id="riskLevelChart"></canvas>
+        </div>
+    </div>
+    <div class="chart-card">
+        <div class="chart-title">AI Confidence Scores</div>
+        <div class="chart-subtitle">Mean system score: <strong id="meanConfidence" style="color: var(--color-primary-light);">92.4%</strong></div>
+        <div class="chart-container">
+            <canvas id="confidenceHistChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Row 2: Accuracy Trend, Age vs Progression Risk -->
+<div class="charts-grid-2">
+    <div class="chart-card">
+        <div class="chart-title">Rolling Validation Trend</div>
+        <div class="chart-subtitle">Accuracy comparison: predicted versus actual clinic outcomes</div>
+        <div class="chart-container tall">
+            <canvas id="accuracyTrendChart"></canvas>
+        </div>
+    </div>
+    <div class="chart-card">
+        <div class="chart-title">Patient Age vs. Progression Risk</div>
+        <div class="chart-subtitle">Scatter mapping of patient age index compared to risk scores</div>
+        <div class="chart-container tall">
+            <canvas id="ageRiskChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Row 3: Environmental Factors -->
+<div class="chart-card mb-2">
+    <div class="chart-title">Lifestyle & Environmental Correlates</div>
+    <div class="chart-subtitle">Statistical correlation weights determined by the Random Forest classifier</div>
+    <div class="chart-container" style="height:200px;">
+        <canvas id="lifestyleChart"></canvas>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/visual_analytics.js') }}"></script>
+<script>
+    // re-trigger icons for dynamically rendered template sections
+    lucide.createIcons();
+</script>
+{% endblock %}

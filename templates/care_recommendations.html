@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% block title %}Care Recommendations{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-row">
+        <div>
+            <h1>Care Recommendations</h1>
+            <p>Personalized treatment protocols, modifications, and clinical schedules based on AI predictions.</p>
+        </div>
+        <div class="page-header-actions">
+            <button class="btn btn-outline" id="exportRecsBtn">
+                <i data-lucide="printer" style="width: 16px; height: 16px;"></i> Print Clinical Plan
+            </button>
+            <button class="btn btn-primary" onclick="location.href='{{ url_for('hair_analysis') }}'">
+                <i data-lucide="plus" style="width: 16px; height: 16px;"></i> Run New Scan
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- No Active Diagnosis State -->
+<div id="recsEmpty" class="card">
+    <div class="results-empty" style="min-height: 280px; padding: 40px 20px;">
+        <div class="empty-icon"><i data-lucide="clipboard-x" style="width: 56px; height: 56px;"></i></div>
+        <h3>No Active Diagnosis Record</h3>
+        <p style="margin-bottom: 20px;">Personalized treatment options require an active hair analysis diagnostic output. Complete a scalp scan to generate options.</p>
+        <a href="{{ url_for('hair_analysis') }}" class="btn btn-primary">
+            <i data-lucide="scan" style="width: 16px; height: 16px;"></i> Start Hair Analysis
+        </a>
+    </div>
+</div>
+
+<!-- Recommendations Content (Initially Hidden) -->
+<div id="recsContent" class="hidden">
+    
+    <!-- Diagnosis Summary Header -->
+    <div class="card mb-3">
+        <div class="card-header" style="margin-bottom: 12px; padding-bottom: 8px;">
+            <div class="card-title">
+                <span class="card-icon"><i data-lucide="activity"></i></span>
+                Clinical Diagnostic Summary
+            </div>
+            <span class="badge badge-info" id="recsDiagnosisBadge">—</span>
+        </div>
+        <p id="recsDescription" style="font-size:0.92rem; color:var(--text-secondary); line-height:1.7;"></p>
+    </div>
+
+    <!-- Risk Assessment + Insights -->
+    <div class="recs-grid mb-3">
+        
+        <!-- Circular Risk Gauge Card -->
+        <div class="card" style="display:flex; flex-direction:column; align-items:center; text-align:center;">
+            <div class="card-header" style="width:100%; margin-bottom:12px; padding-bottom:8px;">
+                <div class="card-title">
+                    <span class="card-icon"><i data-lucide="shield-alert"></i></span>
+                    Risk Assessment
+                </div>
+            </div>
+            
+            <div class="risk-gauge" id="riskGauge" style="position:relative; display:flex; align-items:center; justify-content:center; margin: 16px 0;">
+                <svg width="130" height="130" viewBox="0 0 120 120" style="transform: rotate(-90deg);">
+                    <circle cx="60" cy="60" r="50" fill="transparent" stroke="var(--border-color)" stroke-width="8" stroke-linecap="round"></circle>
+                    <circle id="riskRingFill" cx="60" cy="60" r="50" fill="transparent" stroke="var(--color-primary-light)" stroke-width="8" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16" style="transition: stroke-dashoffset 1.5s cubic-bezier(0.34, 1.56, 0.64, 1), stroke 0.3s;"></circle>
+                </svg>
+                <div id="riskGaugeValue" style="position:absolute; font-size:1.8rem; font-weight:800; color:var(--text-primary);">—</div>
+            </div>
+
+            <div class="risk-gauge-label" id="riskGaugeLabel" style="font-weight:700; color:var(--text-secondary); font-size:1rem; margin-bottom:12px;">—</div>
+            <div id="riskFactorsModifiable" style="width:100%;"></div>
+        </div>
+
+        <!-- Personalized Insights Card -->
+        <div class="card">
+            <div class="card-header" style="margin-bottom:12px; padding-bottom:8px;">
+                <div class="card-title">
+                    <span class="card-icon"><i data-lucide="sparkles"></i></span>
+                    Clinical AI Recommendations
+                </div>
+            </div>
+            <div id="personalizedNotes" style="font-size:0.9rem; color:var(--text-secondary); line-height:1.6; display:flex; flex-direction:column; gap:10px;">
+                <div style="color:var(--text-tertiary); font-size:0.85rem; text-align:center; padding:20px 0;">
+                    Complete scalp scan diagnostics to compile recommendation insights.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Treatment Protocols Grid -->
+    <div class="recs-grid mb-3">
+        <!-- Topical Treatments Card -->
+        <div class="card">
+            <div class="card-header" style="margin-bottom:12px; padding-bottom:8px;">
+                <div class="card-title">
+                    <span class="card-icon" style="color:var(--color-primary-light);"><i data-lucide="spray-can"></i></span>
+                    Topical Therapies
+                </div>
+            </div>
+            <ul class="treatment-list" id="topicalTreatments"></ul>
+        </div>
+
+        <!-- Oral Treatments Card -->
+        <div class="card">
+            <div class="card-header" style="margin-bottom:12px; padding-bottom:8px;">
+                <div class="card-title">
+                    <span class="card-icon" style="color:var(--color-accent);"><i data-lucide="pill"></i></span>
+                    Oral Medications
+                </div>
+            </div>
+            <ul class="treatment-list" id="oralTreatments"></ul>
+        </div>
+    </div>
+
+    <div class="recs-grid mb-3">
+        <!-- Procedural Treatments Card -->
+        <div class="card">
+            <div class="card-header" style="margin-bottom:12px; padding-bottom:8px;">
+                <div class="card-title">
+                    <span class="card-icon" style="color:var(--color-warning);"><i data-lucide="scissors"></i></span>
+                    Clinical & Laser Options
+                </div>
+            </div>
+            <ul class="treatment-list" id="proceduralTreatments"></ul>
+        </div>
+
+        <!-- Lifestyle Modifications Card -->
+        <div class="card">
+            <div class="card-header" style="margin-bottom:12px; padding-bottom:8px;">
+                <div class="card-title">
+                    <span class="card-icon" style="color:var(--color-success);"><i data-lucide="leaf"></i></span>
+                    Lifestyle Modifications
+                </div>
+            </div>
+            <ul class="lifestyle-list" id="lifestyleModifications"></ul>
+        </div>
+    </div>
+
+    <!-- Follow-up Schedule Card -->
+    <div class="card mb-2">
+        <div class="card-header" style="margin-bottom:12px; padding-bottom:8px;">
+            <div class="card-title">
+                <span class="card-icon"><i data-lucide="calendar"></i></span>
+                Follow-Up Care Schedule
+            </div>
+        </div>
+        <div id="followUpSchedule" style="font-size:0.92rem; color:var(--text-secondary); line-height:1.6; display:flex; align-items:center; gap:12px;">
+            <i data-lucide="clock" style="color:var(--color-primary-light); width:20px; height:20px; flex-shrink:0;"></i>
+            <span>No active diagnostics. Run scalp evaluation scan first.</span>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/care_recommendations.js') }}"></script>
+<script>
+    // re-trigger icons for dynamically rendered template sections
+    lucide.createIcons();
+</script>
+{% endblock %}

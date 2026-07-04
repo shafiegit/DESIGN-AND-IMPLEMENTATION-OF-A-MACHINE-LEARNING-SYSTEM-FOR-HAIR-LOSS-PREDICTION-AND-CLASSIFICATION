@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+{% block title %}System Settings{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>System Settings</h1>
+    <p>Configure classifier pipelines, preprocessing thresholds, and clinical application parameters.</p>
+</div>
+
+<div style="max-width:760px; display:flex; flex-direction:column; gap:24px;">
+    
+    <!-- Model Configuration -->
+    <div class="card">
+        <div class="card-header" style="margin-bottom:12px; padding-bottom:8px;">
+            <div class="card-title">
+                <span class="card-icon"><i data-lucide="brain-circuit"></i></span>
+                Active Classifier Models
+            </div>
+        </div>
+        <div class="settings-section">
+            <div class="settings-item">
+                <div class="settings-item-info">
+                    <h4>CNN Model (MobileNetV2)</h4>
+                    <p>Scalp scan image-based classifier &middot; Accuracy: 88.89%</p>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" checked id="toggleCNN" onchange="settingsToast('CNN Model', this.checked)">
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+            <div class="settings-item">
+                <div class="settings-item-info">
+                    <h4>Random Forest Classifier</h4>
+                    <p>Patient biological metadata-based classifier &middot; Accuracy: 99.30%</p>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" checked id="toggleRF" onchange="settingsToast('Random Forest Model', this.checked)">
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+            <div class="settings-item">
+                <div class="settings-item-info">
+                    <h4>Support Vector Machine</h4>
+                    <p>Clinical parameter hyperplane mapping &middot; Accuracy: 96.10%</p>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" checked id="toggleSVM" onchange="settingsToast('SVM Model', this.checked)">
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pipeline Rules -->
+    <div class="card">
+        <div class="card-header" style="margin-bottom:12px; padding-bottom:8px;">
+            <div class="card-title">
+                <span class="card-icon"><i data-lucide="git-merge"></i></span>
+                Pipeline Execution Rules
+            </div>
+        </div>
+        <div class="settings-section">
+            <div class="settings-item">
+                <div class="settings-item-info">
+                    <h4>Classification & Risk Strategy</h4>
+                    <p>Method used to coordinate pipeline model outputs</p>
+                </div>
+                <select class="form-control" style="width:220px;" onchange="settingsValueToast('Execution Strategy', this.value)">
+                    <option selected>Independent Pipeline Execution</option>
+                    <option>Secondary SVM Analysis</option>
+                    <option>Random Forest Risk Check</option>
+                </select>
+            </div>
+            <div class="settings-item">
+                <div class="settings-item-info">
+                    <h4>Confidence Reject Threshold</h4>
+                    <p>Minimum required confidence before classification outputs</p>
+                </div>
+                <div style="display:flex; align-items:center; gap:12px;">
+                    <input type="range" class="form-range" min="50" max="99" value="60" style="width:140px;" id="confThreshold">
+                    <span id="confThresholdVal" style="font-weight:700; font-size:0.9rem; color:var(--color-primary-light); width:40px; text-align:right;">60%</span>
+                </div>
+            </div>
+            <div class="settings-item">
+                <div class="settings-item-info">
+                    <h4>Spatial GradCAM Overlay</h4>
+                    <p>Calculate and display spatial activation maps on CNN diagnostics</p>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" checked id="toggleGradCAM" onchange="settingsToast('GradCAM Activation Heatmaps', this.checked)">
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <!-- Preprocessing Parameters -->
+    <div class="card">
+        <div class="card-header" style="margin-bottom:12px; padding-bottom:8px;">
+            <div class="card-title">
+                <span class="card-icon"><i data-lucide="sliders"></i></span>
+                Image Preprocessing Parameters
+            </div>
+        </div>
+        <div class="settings-section">
+            <div class="settings-item">
+                <div class="settings-item-info">
+                    <h4>Target Resolving Box</h4>
+                    <p>Input square resolution passed to CNN convolutional layers</p>
+                </div>
+                <span style="font-weight:700; color:var(--text-secondary); font-size:0.9rem;">224 &times; 224 px</span>
+            </div>
+            <div class="settings-item">
+                <div class="settings-item-info">
+                    <h4>Pixel Vector Normalization</h4>
+                    <p>Normalize active pixel values to standard floating range [0, 1]</p>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" checked id="toggleNormalize" onchange="settingsToast('Image Normalization', this.checked)">
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+            <div class="settings-item">
+                <div class="settings-item-info">
+                    <h4>Maximum Diagnostic Payload</h4>
+                    <p>Highest file size allowed for high-res medical uploads</p>
+                </div>
+                <span style="font-weight:700; color:var(--text-secondary); font-size:0.9rem;">50 MB</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- System Metadata Info -->
+    <div class="card">
+        <div class="card-header" style="margin-bottom:12px; padding-bottom:8px;">
+            <div class="card-title">
+                <span class="card-icon"><i data-lucide="info"></i></span>
+                System Information
+            </div>
+        </div>
+        <div class="settings-section">
+            <div class="settings-item">
+                <div class="settings-item-info">
+                    <h4>Software Suite Build</h4>
+                    <p>Active code version of the diagnostic platform</p>
+                </div>
+                <span class="badge badge-info">v2.0.0-Stable</span>
+            </div>
+            <div class="settings-item">
+                <div class="settings-item-info">
+                    <h4>Classifier & Risk Pipeline</h4>
+                    <p>Flask API &middot; TensorFlow GPU &middot; scikit-learn pipeline</p>
+                </div>
+            </div>
+            <div class="settings-item">
+                <div class="settings-item-info">
+                    <h4>Clinical Categorization Targets</h4>
+                    <p>AGA (Androgenetic Alopecia) &middot; AA (Alopecia Areata) &middot; NORM (Healthy Hair)</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Confidence threshold slider
+    const slider = document.getElementById('confThreshold');
+    const display = document.getElementById('confThresholdVal');
+    if (slider && display) {
+        slider.addEventListener('input', () => {
+            display.textContent = slider.value + '%';
+        });
+        slider.addEventListener('change', () => {
+            Toast.show('Settings Updated', `Minimum confidence threshold set to ${slider.value}%.`, 'success', 2000);
+        });
+    }
+
+    function settingsToast(name, checked) {
+        Toast.show(
+            'Settings Updated', 
+            `${name} has been ${checked ? 'enabled' : 'disabled'}.`, 
+            checked ? 'success' : 'warning', 
+            2000
+        );
+    }
+
+    function settingsValueToast(name, val) {
+        Toast.show(
+            'Settings Updated', 
+            `${name} modified to: "${val}".`, 
+            'success', 
+            2000
+        );
+    }
+</script>
+{% endblock %}

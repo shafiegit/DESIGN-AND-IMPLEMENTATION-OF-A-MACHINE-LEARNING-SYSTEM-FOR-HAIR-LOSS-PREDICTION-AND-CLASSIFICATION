@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Hairloss AI - AI-powered hair loss diagnosis and treatment planning.">
+    <title>{% block title %}Hairloss AI{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔬</text></svg>">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <div class="app-layout" id="appLayout">
+
+        <!-- ═══ Sidebar ═══ -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <h1>
+                    <span class="brand-icon">
+                        <i data-lucide="shield-alert" style="width: 20px; height: 20px;"></i>
+                    </span>
+                    <span>Hairloss AI</span>
+                </h1>
+                <div class="brand-subtitle">Clinical Suite v2.0</div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="sidebar-nav-section">
+                    <a href="{{ url_for('dashboard') }}" class="sidebar-link {{ 'active' if active_page == 'dashboard' }}" title="Dashboard">
+                        <span class="nav-icon"><i data-lucide="layout-dashboard"></i></span>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="{{ url_for('hair_analysis') }}" class="sidebar-link {{ 'active' if active_page == 'hair_analysis' }}" title="Hair Analysis">
+                        <span class="nav-icon"><i data-lucide="scan"></i></span>
+                        <span>Hair Analysis</span>
+                    </a>
+                    <a href="{{ url_for('visual_analytics') }}" class="sidebar-link {{ 'active' if active_page == 'visual_analytics' }}" title="Visual Analytics">
+                        <span class="nav-icon"><i data-lucide="line-chart"></i></span>
+                        <span>Visual Analytics</span>
+                    </a>
+                    <a href="{{ url_for('ai_assistant') }}" class="sidebar-link {{ 'active' if active_page == 'ai_assistant' }}" title="AI Assistant">
+                        <span class="nav-icon"><i data-lucide="bot"></i></span>
+                        <span>AI Assistant</span>
+                    </a>
+                    <a href="{{ url_for('care_recommendations') }}" class="sidebar-link {{ 'active' if active_page == 'care_recommendations' }}" title="Care Recommendations">
+                        <span class="nav-icon"><i data-lucide="pill"></i></span>
+                        <span>Care Recommendations</span>
+                    </a>
+                    <a href="{{ url_for('model_insights') }}" class="sidebar-link {{ 'active' if active_page == 'model_insights' }}" title="Model Insights">
+                        <span class="nav-icon"><i data-lucide="brain"></i></span>
+                        <span>Model Insights</span>
+                    </a>
+                    <a href="{{ url_for('patient_records') }}" class="sidebar-link {{ 'active' if active_page == 'patient_records' }}" title="Patient Records">
+                        <span class="nav-icon"><i data-lucide="folder-heart"></i></span>
+                        <span>Patient Records</span>
+                    </a>
+                </div>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <a href="{{ url_for('system_settings') }}" class="sidebar-link {{ 'active' if active_page == 'system_settings' }}" title="System Settings">
+                    <span class="nav-icon"><i data-lucide="settings"></i></span>
+                    <span>System Settings</span>
+                </a>
+                <a href="#" class="sidebar-link" title="Support" id="supportBtn">
+                    <span class="nav-icon"><i data-lucide="help-circle"></i></span>
+                    <span>Support</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- ═══ Main Content ═══ -->
+        <main class="main-content">
+
+            <!-- Top Header -->
+            <header class="top-header">
+                <div style="display: flex; align-items: center; gap: 16px;">
+                    <button class="header-action-btn" id="sidebarCollapseBtn" title="Toggle Sidebar">
+                        <i data-lucide="menu"></i>
+                    </button>
+                    <div class="header-search">
+                        <span class="search-icon"><i data-lucide="search" style="width: 16px; height: 16px;"></i></span>
+                        <input type="text" placeholder="Search patient ID or condition..." id="globalSearch">
+                    </div>
+                </div>
+
+                <div class="header-title">
+                    <span>Hairloss</span>AI
+                </div>
+
+                <div class="header-actions">
+                    <!-- Theme Toggle -->
+                    <button class="header-action-btn" id="themeToggleBtn" title="Toggle Theme">
+                        <i data-lucide="moon" id="themeIcon"></i>
+                    </button>
+                    <!-- Notification Center -->
+                    <button class="header-action-btn" id="notificationsBtn" title="Notifications">
+                        <i data-lucide="bell"></i>
+                        <span class="notification-dot" id="notifDot"></span>
+                    </button>
+                    <!-- User Profile Dropdown -->
+                    <div class="header-avatar" id="profileBtn" title="User Profile">AI</div>
+                </div>
+
+                <!-- Notifications Dropdown Panel -->
+                <div class="header-dropdown-panel" id="notificationsPanel">
+                    <div class="dropdown-header">
+                        <span>Notifications</span>
+                        <a href="#" style="font-size: 0.8rem;" id="clearNotifsBtn">Clear all</a>
+                    </div>
+                    <div class="dropdown-body" id="notificationsList">
+                        <div class="dropdown-item">
+                            <div class="dropdown-item-title" style="color: var(--color-success); display:flex; align-items:center; gap:6px;">
+                                <i data-lucide="check-circle-2" style="width: 14px; height:14px;"></i> System Operational
+                            </div>
+                            <div class="dropdown-item-desc">All three AI models loaded successfully. Ready for diagnostic scans.</div>
+                            <div class="dropdown-item-time">Just now</div>
+                        </div>
+                        <div class="dropdown-item">
+                            <div class="dropdown-item-title" style="color: var(--color-primary-light); display:flex; align-items:center; gap:6px;">
+                                <i data-lucide="info" style="width: 14px; height:14px;"></i> Model Update
+                            </div>
+                            <div class="dropdown-item-desc">Random Forest model retrained with 150 new cohort data points.</div>
+                            <div class="dropdown-item-time">2 hours ago</div>
+                        </div>
+                    </div>
+                    <div class="dropdown-footer">
+                        <a href="#">View all notifications</a>
+                    </div>
+                </div>
+
+                <!-- Profile Dropdown Panel -->
+                <div class="header-dropdown-panel" id="profilePanel">
+                    <div class="dropdown-header">
+                        <span>Clinical Profile</span>
+                    </div>
+                    <div class="dropdown-body" style="padding: 16px;">
+                        <div style="display:flex; align-items:center; gap:12px; margin-bottom:16px;">
+                            <div style="width: 48px; height: 48px; border-radius: 50%; background: var(--gradient-primary); color:white; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:1.1rem;">AI</div>
+                            <div>
+                                <h4 style="font-weight:700; font-size:0.95rem; color:var(--text-primary);">Dr. Assistant</h4>
+                                <p style="font-size:0.75rem; color:var(--text-secondary);">Senior Clinical Lead</p>
+                            </div>
+                        </div>
+                        <hr style="border: none; border-top: 1px solid var(--border-color); margin: 12px 0;">
+                        <a href="{{ url_for('system_settings') }}" style="display:flex; align-items:center; gap:10px; padding:8px 0; color:var(--text-secondary); font-size:0.85rem;" class="profile-link">
+                            <i data-lucide="settings" style="width:16px; height:16px;"></i> Settings
+                        </a>
+                        <a href="{{ url_for('patient_records') }}" style="display:flex; align-items:center; gap:10px; padding:8px 0; color:var(--text-secondary); font-size:0.85rem;" class="profile-link">
+                            <i data-lucide="folder-heart" style="width:16px; height:16px;"></i> Patient Records
+                        </a>
+                        <hr style="border: none; border-top: 1px solid var(--border-color); margin: 12px 0;">
+                        <a href="#" style="display:flex; align-items:center; gap:10px; padding:8px 0; color:var(--color-danger); font-size:0.85rem;" id="logoutMockBtn">
+                            <i data-lucide="log-out" style="width:16px; height:16px;"></i> Log Out
+                        </a>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <div class="page-content fade-in-el">
+                <!-- Breadcrumbs -->
+                <div class="breadcrumbs">
+                    <a href="{{ url_for('dashboard') }}">Home</a>
+                    <span class="separator">/</span>
+                    <span id="breadcrumbActive">{% block active_title %}{{ self.title() }}{% endblock %}</span>
+                </div>
+                {% block content %}{% endblock %}
+            </div>
+
+            <!-- Premium Footer -->
+            <footer style="margin-top:auto; padding: 24px 32px; border-top:1px solid var(--border-color); background:var(--bg-card); display:flex; align-items:center; justify-content:space-between; font-size:0.8rem; color:var(--text-tertiary); transition: background var(--transition-base), border-color var(--transition-base);">
+                <div>
+                    &copy; 2026 <strong>Hairloss AI</strong>. Premium AI Diagnostics.
+                </div>
+                <div style="display:flex; gap:16px;">
+                    <a href="#" style="color:inherit;">HIPAA Compliance</a>
+                    <span style="opacity:0.3;">|</span>
+                    <a href="#" style="color:inherit;">System Status</a>
+                    <span style="opacity:0.3;">|</span>
+                    <a href="#" style="color:inherit;">Version 2.0.0</a>
+                </div>
+            </footer>
+
+        </main>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-card">
+            <div class="loading-spinner"></div>
+            <div class="loading-text" id="loadingText">Running Diagnostic</div>
+            <div class="loading-subtext" id="loadingSubtext">Loading all 3 AI models...</div>
+            <div class="loading-models" id="loadingModels">
+                <div class="loading-model-item" id="loadCNN">
+                    <span>CNN Model (MobileNetV2)</span>
+                    <span class="model-status-icon"><span class="spinner-small"></span></span>
+                </div>
+                <div class="loading-model-item" id="loadRF">
+                    <span>Random Forest (200 trees)</span>
+                    <span class="model-status-icon"><span class="spinner-small"></span></span>
+                </div>
+                <div class="loading-model-item" id="loadSVM">
+                    <span>SVM (RBF Kernel)</span>
+                    <span class="model-status-icon"><span class="spinner-small"></span></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    <script>
+        // Init Lucide Icons app-wide
+        lucide.createIcons();
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>
