@@ -17,12 +17,8 @@ import config
 # Feature names the models were trained with
 _FEATURE_NAMES = config.METADATA_FEATURES  # ['age','gender','stress_level','smoking','family_history','diet_quality','sleep_hours']
 
-# ── SVM scaler parameters ─────────────────────────────────────
-# The SVM was trained on StandardScaler-transformed data but the scaler was not
-# saved alongside the model.  The constants below were reverse-engineered from
-# the SVM support vectors and the known original feature ranges.
-_SVM_SCALER_MEAN = np.array([33.0, 0.5, 0.5, 0.5, 0.5, 1.5, 6.5])
-_SVM_SCALER_STD  = np.array([12.0, 0.5, 0.5, 0.5, 0.5, 1.0, 1.8])
+RISK_LABELS = ['High', 'Low', 'Medium']
+_SCALER = joblib.load(os.path.join(config.MODELS_DIR, 'scaler.pkl'))
 
 # Lazy-loaded model instances
 _cnn_model = None
@@ -33,10 +29,11 @@ _svm_model = None
 def _load_cnn():
     global _cnn_model
     if _cnn_model is None:
+        import keras
         import tensorflow as tf
         tf.get_logger().setLevel('ERROR')
         os.environ['TF_CPP_MIN_LOG_LEVEL'] = '3'
-        _cnn_model = tf.keras.models.load_model(config.CNN_MODEL_PATH)
+        _cnn_model = keras.models.load_model(config.CNN_MODEL_PATH, compile=False)
         print("[ModelService] CNN model loaded successfully.")
     return _cnn_model
 
@@ -97,12 +94,12 @@ def predict_rf(metadata_features):
     probs = model.predict_proba(df)[0]
     pred_idx = int(np.argmax(probs))
     return {
-        'prediction': config.CLASS_NAMES[pred_idx],
-        'abbreviation': config.CLASS_ABBREVIATIONS[pred_idx],
+        'prediction': RISK_LABELS[pred_idx],
+        'abbreviation': RISK_LABELS[pred_idx],
         'confidence': float(probs[pred_idx]) * 100,
         'all_probabilities': {
-            config.CLASS_NAMES[i]: float(probs[i]) * 100
-            for i in range(len(config.CLASS_NAMES))
+            RISK_LABELS[i]: float(probs[i]) * 100
+            for i in range(len(RISK_LABELS))
         },
         'model_name': config.MODEL_NAMES['random_forest'],
         'model_key': 'random_forest',
@@ -121,7 +118,7 @@ def predict_svm(metadata_features):
     model = _load_svm()
 
     # Scale the features to match what the SVM saw during training
-    scaled = (metadata_features - _SVM_SCALER_MEAN) / _SVM_SCALER_STD
+    scaled = _SCALER.transform(pd.DataFrame(metadata_features, columns=_FEATURE_NAMES))
 
     prediction = model.predict(scaled)[0]
     pred_idx = int(prediction)
@@ -134,12 +131,12 @@ def predict_svm(metadata_features):
     pseudo_probs = exp_vals / exp_vals.sum()
 
     return {
-        'prediction': config.CLASS_NAMES[pred_idx],
-        'abbreviation': config.CLASS_ABBREVIATIONS[pred_idx],
+        'prediction': RISK_LABELS[pred_idx],
+        'abbreviation': RISK_LABELS[pred_idx],
         'confidence': float(pseudo_probs[pred_idx]) * 100,
         'all_probabilities': {
-            config.CLASS_NAMES[i]: float(pseudo_probs[i]) * 100
-            for i in range(len(config.CLASS_NAMES))
+            RISK_LABELS[i]: float(pseudo_probs[i]) * 100
+            for i in range(len(RISK_LABELS))
         },
         'model_name': config.MODEL_NAMES['svm'],
         'model_key': 'svm',
@@ -224,22 +221,10 @@ def predict_all(preprocessed_image, metadata_features, image_quality_score=80.0)
         'model_accuracy': config.MODEL_ACCURACIES['cnn'],
     }
 
-    # Random Forest predicts risk based on 1 - P(Normal/Healthy Hair)
-    if 'error' not in results['random_forest']:
-        p_normal = results['random_forest']['all_probabilities'].get('Normal/Healthy Hair', 100.0) / 100.0
-        rf_risk_score = (1.0 - p_normal) * 100.0
-        rf_conf = results['random_forest']['confidence']
-        
-        if rf_risk_score >= 65.0:
-            rf_risk_level = 'High'
-        elif rf_risk_score >= 40.0:
-            rf_risk_level = 'Medium'
-        else:
-            rf_risk_level = 'Low'
-    else:
-        rf_risk_score = 50.0
-        rf_risk_level = 'Medium'
-        rf_conf = 0.0
+    rf = results['random_forest']
+    rf_risk_level = rf['prediction']
+    rf_conf = rf['confidence']
+    rf_risk_score = rf.get('all_probabilities', {}).get('High', 0.0)
 
     # Reliability score: 60% classification confidence, 20% image quality, 20% model validation score (88.89)
     model_validation_score = config.MODEL_ACCURACIES['cnn']
@@ -275,22 +260,14 @@ def prepare_metadata_features(form_data):
     """
     Convert form data to the 7-feature numpy array expected by RF/SVM.
 
-    Feature encoding (must match training data):
-      age:            continuous integer (18-65)
-      gender:         binary — 0 = female, 1 = male
-      stress_level:   binary — 0 = low (1-5),  1 = high (6-10)
-      smoking:        binary — 0 = non-smoker, 1 = smoker
-      family_history: binary — 0 = none,       1 = yes (any)
-      diet_quality:   ordinal — 0 = poor, 1 = low-protein/vegan, 2 = balanced/vegetarian, 3 = high-protein
-      sleep_hours:    continuous (3-9)
     """
     # --- Gender (binary) ---
     gender_map = {'male': 1, 'female': 0}
     gender = gender_map.get(form_data.get('gender', 'male').lower(), 1)
 
-    # --- Stress level: UI sends 1-10, model expects binary 0/1 ---
+    # --- Stress level: UI sends 1-10, map to low, medium or high ---
     stress_raw = float(form_data.get('stress_level', 5))
-    stress_level = 1 if stress_raw >= 6 else 0
+    stress_level = 1 if stress_raw <= 3 else 2 if stress_raw <= 6 else 0
 
     # --- Smoking: UI sends descriptive string, model expects binary 0/1 ---
     smoking_raw = form_data.get('smoking', 'non-smoker').lower()
@@ -300,14 +277,8 @@ def prepare_metadata_features(form_data):
     fh_raw = form_data.get('family_history', 'none').lower()
     family_history = 0 if fh_raw in ('none', 'no') else 1
 
-    # --- Diet quality: ordinal 0-3 ---
-    diet_map = {
-        'poor': 0,
-        'low-protein': 1, 'vegan': 1,
-        'balanced': 2, 'vegetarian': 2,
-        'high-protein': 3,
-    }
-    diet_quality = diet_map.get(form_data.get('diet', 'balanced').lower(), 2)
+    diet_map = {'poor': 2, 'average': 0, 'excellent': 1}
+    diet_quality = diet_map.get(form_data.get('diet', 'average').lower(), 0)
 
     # --- Age ---
     age = float(form_data.get('age', 30))

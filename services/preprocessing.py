@@ -6,7 +6,7 @@ import numpy as np
 from PIL import Image
 import io
 import config
-from tensorflow.keras.applications.mobilenet_v2 import preprocess_input
+
 
 def preprocess_image_for_cnn(image_file):
     """
@@ -14,7 +14,7 @@ def preprocess_image_for_cnn(image_file):
     Args:
         image_file: FileStorage object from Flask upload or file path string
     Returns:
-        numpy array of shape (1, 224, 224, 3), normalized using MobileNetV2 preprocess_input
+        numpy array of shape (1, 224, 224, 3), normalized to [0, 1]
     """
     if isinstance(image_file, str):
         img = Image.open(image_file)
@@ -34,8 +34,8 @@ def preprocess_image_for_cnn(image_file):
     # Add batch dimension
     img_array = np.expand_dims(img_array, axis=0)
     
-    # Apply proper MobileNetV2 preprocessing (scales pixels to [-1, 1])
-    img_array = preprocess_input(img_array)
+    # Match the training generator
+    img_array /= 255.0
 
     return img_array
 

@@ -13,3 +13,10 @@ venv.bak/
 .gemini/
 static/uploads/*
 !static/uploads/.gitkeep
+
+.venv/
+*.log
+dataset/
+saved_models/
+.ipynb_checkpoints/
+.env

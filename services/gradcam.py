@@ -19,6 +19,7 @@ def generate_gradcam(preprocessed_image, original_image_base64=None):
     Returns:
         dict with 'heatmap_base64', 'overlay_base64'
     """
+    import keras
     import tensorflow as tf
     from services.model_service import _load_cnn
 
@@ -27,7 +28,7 @@ def generate_gradcam(preprocessed_image, original_image_base64=None):
     # Find the last convolutional layer
     last_conv_layer = None
     for layer in reversed(model.layers):
-        if isinstance(layer, tf.keras.layers.Conv2D):
+        if isinstance(layer, keras.layers.Conv2D):
             last_conv_layer = layer
             break
 
@@ -42,7 +43,7 @@ def generate_gradcam(preprocessed_image, original_image_base64=None):
         return {'error': 'No convolutional layer found in model'}
 
     # Create gradient model
-    grad_model = tf.keras.Model(
+    grad_model = keras.Model(
         inputs=model.input,
         outputs=[last_conv_layer.output, model.output]
     )
